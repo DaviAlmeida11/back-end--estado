@@ -43,8 +43,12 @@ const getEstadoBySigla = function (sigla) {
         }
     })
 
-    return message;
+     if (message.uf.length > 0) {
+        return message// mensagem aceita
+    } else
+        return MESSAGE_ERROR //retorna mensagem de erro
 }
+
 
 
 //retorna a captal do estado filtrando pela siglea 
@@ -57,8 +61,12 @@ const getCapitalBySigla = function (sigla) {
             message.regiao = item.regiao
         }
     })
-    return message
+ if (message.uf.length > 0) {
+        return message// mensagem aceita
+    } else
+        return MESSAGE_ERROR //retorna mensagem de erro
 }
+
 
 
 
@@ -76,60 +84,84 @@ const getEstadosByRegiao = function (regiao) {
         }
     })
 
-    return message
+   if (message.uf.length > 0) {
+        return message// mensagem aceita
+    } else
+        return MESSAGE_ERROR //retorna mensagem de erro
 }
+
+
 
 // Exemplo: lista todos os estados da região "Sudeste"
 
 // retorna a lista de estados e retorna a capital de um pais 
-const getEstadoIsCapitalByPais = function(capital) {
-    let message = { capital: [] };
+const getEstadoIsCapitalByPais = function (pais) {
+    let message = { status: false, statuscode: 404, developament: 'Davi de Almeida Santos', capital: [] };
 
-    
+
     if (dados.listaDeEstados.pais === pais) {
-        dados.listaDeEstados.pais.forEach(function (item) {
-          
+        dados.listaDeEstados.estados.forEach(capital => {
+            if (capital.capital_pais) {
+                let pergunta = {
+                    capital_atual: (capital.capital_pais.capital),
+                    uf: capital.sigla,
+                    descricao: capital.nome,
+                    capital: capital.capital,
+                    regiao: capital.regiao,
+                    capital_pais_ano_inicio: (capital.capital_pais.ano_inicio),
+                    capital_pais_ano_final: (capital.capital_pais.ano_fim)
+                }
+                message.capital.push(pergunta)
 
-            message.capital.push({
-                uf: item.sigla,
-                descricao: item.nome,
-                capital: item.capital,
-                regiao: item.regiao,              
-                atual: item.capital_pais
 
-
-            })
-            
+            }
         })
     }
-    
 
-    return message;
+     if (message.uf.length > 0) {
+        return message// mensagem aceita
+    } else
+        return MESSAGE_ERROR //retorna mensagem de erro
 }
-console.log(getEstadoIsCapitalByPais('BRASIL'))
+
+
+
 
 
 
 
 //retorna as cidades existentes em um estado filtrando pelas siglas 
 const getCidadesBySigla = function (sigla) {
-    let message = { status: false, statuscode: 404, developament: 'Davi de Almeida Santos', uf: '', descricao: '', quantidade_cidades : '', cidades: [] }
+    let message = {   status: false,  statuscode: 404, developament: 'Davi de Almeida Santos', uf : '', estado : '', cidades: [], quantidade_cidades: 0
+    }
 
     dados.listaDeEstados.estados.forEach(function (item) {
         if (item.sigla.toUpperCase() === sigla.toUpperCase()) {
-            message.quantidade = message.cidades.length
-            message.estados.push({
-                uf: item.sigla,
-                descricao: item.nome,
-               cidades: item.cidades
+            message.status = true
+            message.statuscode = 200
+            message.uf = item.sigla
+            message.estado = item.nome
+
+            
+            const nomesDasCidades = item.cidades.map(cidade => {
+                
+                return typeof cidade === 'string' ?cidade : cidade.nome
             })
+
+
+            message.cidades = nomesDasCidades
+
+            message.quantidade_cidades = nomesDasCidades.length
         }
     })
 
-    return message
-
+  if (message.uf.length > 0) {
+        return message// mensagem aceita
+    } else
+        return MESSAGE_ERROR //retorna mensagem de erro
 }
-console.log(getCidadesBySigla('AC'))
+
+
 module.exports = {
     getAllEstados,
 }
